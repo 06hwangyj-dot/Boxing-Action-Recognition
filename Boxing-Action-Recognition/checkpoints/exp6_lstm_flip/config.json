@@ -1,0 +1,26 @@
+{
+  "exp": "exp6_lstm_flip",
+  "method": "none",
+  "model": "lstm",
+  "feature": "vel",
+  "flip": true,
+  "num_classes": 3,
+  "class_names": [
+    "attack",
+    "defense",
+    "evasion"
+  ],
+  "input_shape": [
+    30,
+    99
+  ],
+  "epochs": 30,
+  "batch_size": 16,
+  "lr": 0.001,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "note": ""
+}

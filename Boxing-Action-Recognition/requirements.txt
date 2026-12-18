@@ -1,0 +1,13 @@
+# Python 3.9
+# TODO: replace with the exact versions from YOUR environment:
+#   pip list --not-required --format=freeze
+torch==2.8.0
+mediapipe==0.10.21
+opencv-python
+numpy
+pandas==2.3.3
+scipy
+scikit-learn
+matplotlib
+pytubefix==11.2.1
+viser==1.1.0
