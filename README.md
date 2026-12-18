@@ -44,39 +44,37 @@ pip install -r requirements.txt
 Boxing-Action-Recognition/
 │
 ├── checkpoints/
-│   ├── exp0_baseline/
-│   ├── exp1_longer_clips/
-│   ├── exp1_sg_height/
-│   ├── exp2_velocity/
-│   ├── exp3_sg_velocity/
-│   ├── exp4_more_people_pos/
-│   ├── exp4_more_people_vel/
-│   ├── exp5_lstm_vel/
 │   └── exp6_lstm_flip/
+│       ├── config.json
+│       ├── seed0.pth
+│       ├── seed1.pth
+│       └── seed2.pth
 │
 ├── data/
 │   ├── dataset/
-│   │   ├── none/
-│   │   └── sg_height/
+│   │   ├── X_train.npy
+│   │   ├── y_train.npy
+│   │   ├── X_val.npy
+│   │   ├── y_val.npy
+│   │   ├── X_test.npy
+│   │   ├── y_test.npy
+│   │   └── labels.json
 │   │
 │   ├── raw_keypoints/
+│   │   ├── attack/
+│   │   ├── defense/
+│   │   └── evasion/
+│   │
 │   ├── test_keypoints/
-│   ├── demo_keypoints/
+│   │   ├── attack/
+│   │   ├── defense/
+│   │   └── evasion/
+│   │
 │   ├── demo_list.csv
 │   └── sources.csv
 │
 ├── results/
-│   ├── experiments.csv
-│   ├── exp0_baseline/
-│   ├── exp1_longer_clips/
-│   ├── exp1_sg_height/
-│   ├── exp2_velocity/
-│   ├── exp3_sg_velocity/
-│   ├── exp4_more_people_pos/
-│   ├── exp4_more_people_vel/
-│   ├── exp5_lstm_vel/
-│   ├── exp6_lstm_flip/
-│   └── pose_visualization/
+│   └── experiments.csv
 │
 ├── scripts/
 │   ├── common.py
@@ -85,16 +83,13 @@ Boxing-Action-Recognition/
 │   ├── p1_2_post_processing.py
 │   ├── p2_create_dataset.py
 │   ├── p3_train_mlp.py
-│   ├── p4_predict.py
-│   ├── visualize_pose.py
-│   └── visualize_position_velocity.py
+│   └── p4_predict.py
 │
 ├── utils/
 │   └── __init__.py
 │
-├── .gitignore
-├── README.md
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
 ## 4. Dataset
@@ -110,16 +105,19 @@ Boxing-Action-Recognition/
 
 ### Dataset Configuration
 
-- Sequence Length: 30 frames
-- Input Shape: (N, 30, 99)
-- Classes: 3 (Attack, Defense, Evasion)
-- Data Split: Training / Validation / Test
+| Parameter | Value |
+|---|---|
+| Sequence Length | 30 frames |
+| Input Shape | (N, 30, 99) |
+| Number of Classes | 3 |
+| Body Landmarks | 33 |
+| Coordinates | x, y, z |
 
 동일한 원본 영상에서 추출된 시퀀스가 학습 데이터와 테스트 데이터에 중복되지 않도록 분리했습니다.
 
 ## 5. Models & Experiments
 
-초기 MLP 모델에서 시작하여 데이터 전처리와 모델 구조를 단계적으로 변경하며 성능을 비교했습니다.
+초기 MLP 모델에서 시작하여 데이터 전처리, 특징 추출 및 모델 구조를 단계적으로 변경하며 성능을 비교했습니다.
 
 | Experiment | Method |
 |---|---|
@@ -140,6 +138,9 @@ Boxing-Action-Recognition/
 - Batch Size: 16
 - Epochs: 30
 - Input: 30 frames × 99 features
+- Data Augmentation: Horizontal Flip
+
+최종 모델은 EXP 6의 LSTM with Flip Augmentation이며, Random Seed 0, 1, 2의 학습 가중치를 저장했습니다.
 
 ## 6. Results & Evaluation
 
@@ -166,7 +167,7 @@ Confusion Matrix와 세부 동작별 오분류 결과를 통해 클래스 간 �
 
 ## 7. Reproducibility
 
-모든 실행 명령은 프로젝트 최상위 디렉터리에서 실행합니다.
+모든 실행 명령은 실제 프로젝트 폴더인 `Boxing-Action-Recognition/` 내부에서 실행합니다.
 
 ### 1) Post-processing
 
@@ -182,9 +183,11 @@ python scripts/p2_create_dataset.py --method none
 
 ### 3) Model Training
 
-실험별 설정과 모델 구조는 `scripts/models.py` 및 `scripts/common.py`에서 확인할 수 있습니다.
+```bash
+python scripts/p3_train_mlp.py --exp exp6_lstm_flip --method none --model lstm --feature vel --flip
+```
 
-학습 스크립트는 `scripts/p3_train_mlp.py`입니다.
+Random Seed 0, 1, 2를 사용하여 실험 결과를 비교할 수 있습니다.
 
 ### 4) Prediction
 
@@ -193,6 +196,8 @@ python scripts/p4_predict.py --exp exp6_lstm_flip --seed 0
 ```
 
 테스트 Keypoints를 활용하여 최종 모델의 예측 결과를 확인할 수 있습니다.
+
+※ 원본 동영상은 저장소에 포함되어 있지 않으므로, 새로운 동영상에서 Keypoints를 추출하려면 별도의 영상 파일이 필요합니다.
 
 ## 8. Limitations & Future Work
 
